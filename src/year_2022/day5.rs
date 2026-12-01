@@ -12,7 +12,13 @@ pub fn part_1(input: &str) -> impl std::fmt::Display {
             if line.as_bytes()[1] == b'1' {
                 reading_crates = false;
             }
-            for (i, bytes) in (line.to_owned() + " ").as_bytes().array_chunks::<4>().enumerate() {
+            for (i, bytes) in (line.to_owned() + " ")
+                .as_bytes()
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .enumerate()
+            {
                 if stack.len() <= i {
                     stack.push(VecDeque::new())
                 }
@@ -54,7 +60,13 @@ pub fn part_2(input: &str) -> impl std::fmt::Display {
             if line.as_bytes()[1] == b'1' {
                 reading_crates = false;
             }
-            for (i, bytes) in (line.to_owned() + " ").as_bytes().array_chunks::<4>().enumerate() {
+            for (i, bytes) in (line.to_owned() + " ")
+                .as_bytes()
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .enumerate()
+            {
                 if stack.len() <= i {
                     stack.push(VecDeque::new())
                 }
