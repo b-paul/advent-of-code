@@ -22,8 +22,8 @@ fn solve_fast(input: &str) -> impl std::fmt::Display {
 
     let mut maxids = [0; 3];
 
-    for n in input.bytes().array_chunks::<4>().map(|[h, t, o, _]| {
-        ((h - b'1') as usize) * 100 + ((t - b'0') as usize) * 10 + ((o - b'0') as usize)
+    for n in input.bytes().array_chunks::<4>().map(|a| {
+        ((100 * (u32::from_le_bytes(a) - 0x0a303031)) % 2559) as usize
     }) {
         counts[n] += 1;
         if !maxids.contains(&n) {
