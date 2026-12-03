@@ -138,6 +138,16 @@ impl Offset {
             dy: self.dy * amount as isize,
         }
     }
+
+    /// Rotate an offset by a rotation. (TODO make this generic maybe)
+    pub fn rotate(self, rot: Rotation4) -> Offset {
+        match rot {
+            Rotation4::None => self,
+            Rotation4::Clockwise => Offset { dx: -self.dy, dy: self.dx },
+            Rotation4::Double => Offset { dx: -self.dx, dy: -self.dy },
+            Rotation4::Anticlockwise => Offset { dx: self.dy, dy: -self.dx },
+        }
+    }
 }
 
 impl Bounds {

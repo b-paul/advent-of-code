@@ -610,7 +610,8 @@ impl<'a, T> GridEntry<'a, T> {
 
     /// Get the entry at (pos + offset) on the grid, if it is in bounds.
     pub fn move_off(&self, offset: Offset) -> Option<GridEntry<'a, T>> {
-        self.pos.move_off(offset).map(|pos| GridEntry {
+        let pos = self.pos.move_off(offset)?;
+        self.grid.contains_point(pos).then_some(GridEntry {
             pos,
             grid: self.grid,
         })
@@ -654,7 +655,7 @@ impl<'a, T> GridEntry<'a, T> {
 
     /// Get the point at the position found by moving in the direction dir c times, wrapping around
     /// the edges.
-    pub fn move_dirc_wrappin<D: Direction>(&self, dir: D, c: usize) -> GridEntry<'a, T> {
+    pub fn move_dirc_wrapping<D: Direction>(&self, dir: D, c: usize) -> GridEntry<'a, T> {
         GridEntry {
             pos: self
                 .pos
