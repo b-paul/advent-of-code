@@ -15,7 +15,7 @@ fn solve<const GROWTH: usize>(input: &str) -> impl std::fmt::Display {
 
     let galaxies = grid
         .iter_idx()
-        .filter(|(_, &c)| c == '#')
+        .filter(|&(_, &c)| c == '#')
         .map(|(p, _)| p)
         .collect::<Vec<_>>();
 

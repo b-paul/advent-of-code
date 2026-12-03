@@ -249,7 +249,7 @@ pub(crate) fn part_2_faster(input: &str) -> impl std::fmt::Display {
     let mut grid = input.parse::<Grid<char>>().unwrap();
     let mut rocks = grid
         .iter_idx()
-        .filter(|(_, &c)| c == 'O')
+        .filter(|&(_, &c)| c == 'O')
         .map(|(p, _)| p.pair())
         .collect::<Vec<_>>();
 
@@ -280,7 +280,7 @@ pub(crate) fn part_2_brent(input: &str) -> impl std::fmt::Display {
     let grid = input.parse::<Grid<char>>().unwrap();
     let mut rocks = grid
         .iter_idx()
-        .filter(|(_, &c)| c == 'O')
+        .filter(|&(_, &c)| c == 'O')
         .map(|(p, _)| p.pair())
         .collect::<Vec<_>>();
 
@@ -376,7 +376,7 @@ mod benches {
         let mut grid = input.parse::<Grid<char>>().unwrap();
         let mut rocks = grid
             .iter_idx()
-            .filter(|(_, &c)| c == 'O')
+            .filter(|&(_, &c)| c == 'O')
             .map(|(p, _)| p.pair())
             .collect::<Vec<_>>();
 

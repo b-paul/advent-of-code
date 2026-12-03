@@ -7,7 +7,7 @@ pub fn part_1(input: &str) -> impl std::fmt::Display {
 
     nums.iter()
         .enumerate()
-        .filter(|(i, &n)| n == nums[(i + 1) % nums.len()])
+        .filter(|&(i, &n)| n == nums[(i + 1) % nums.len()])
         .map(|(_, n)| n)
         .sum::<u32>()
 }
@@ -37,7 +37,7 @@ pub fn part_2(input: &str) -> impl std::fmt::Display {
 
     nums.iter()
         .enumerate()
-        .filter(|(i, &n)| n == nums[(i + (nums.len() / 2)) % nums.len()])
+        .filter(|&(i, &n)| n == nums[(i + (nums.len() / 2)) % nums.len()])
         .map(|(_, n)| n)
         .sum::<u32>()
 }

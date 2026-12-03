@@ -18,7 +18,7 @@ pub fn part_2(input: &str) -> impl std::fmt::Display {
     let lines = p
         .iter()
         .cycle()
-        .map_windows(|[&a, &b]| StraightLine::from_points(a, b).unwrap())
+        .map_windows(|&[&a, &b]| StraightLine::from_points(a, b).unwrap())
         .take(p.len())
         .collect_vec();
 

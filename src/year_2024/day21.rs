@@ -45,7 +45,7 @@ fn cost<'a>(
         }
 
         // Try move the previous cursor to all of the points it can
-        for (target, &c) in dirpad.iter_idx().filter(|(_, &c)| c != ' ') {
+        for (target, &c) in dirpad.iter_idx().filter(|&(_, &c)| c != ' ') {
             if let Some(dir) = read_dir(c) {
                 if let Some(next) = cur.move_dir(dir) {
                     if next.pos().dist(to.pos()) > cur.pos().dist(to.pos()) {

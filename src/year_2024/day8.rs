@@ -39,7 +39,7 @@ pub fn part_1(input: &str) -> impl std::fmt::Display {
     );
     */
 
-    antinodes.iter_idx().filter(|(_, &b)| b).count()
+    antinodes.iter_idx().filter(|&(_, &b)| b).count()
 }
 
 #[test]
@@ -97,7 +97,7 @@ pub fn part_2(input: &str) -> impl std::fmt::Display {
     );
     */
 
-    antinodes.iter_idx().filter(|(_, &b)| b).count()
+    antinodes.iter_idx().filter(|&(_, &b)| b).count()
 }
 
 #[cfg(test)]

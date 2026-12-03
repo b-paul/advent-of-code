@@ -76,7 +76,7 @@ fn run(grid: &Grid<char>, start: (Direction4, (isize, isize))) -> usize {
         }
     }
 
-    energised.iter_idx().filter(|(_, &t)| t).count()
+    energised.iter_idx().filter(|&(_, &t)| t).count()
 }
 
 pub fn part_1(input: &str) -> impl std::fmt::Display {
