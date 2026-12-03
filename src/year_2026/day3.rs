@@ -2,6 +2,8 @@ use crate::helper::prelude::*;
 use itertools::Itertools;
 use std::collections::*;
 
+use std::iter::successors;
+
 pub fn part_1(input: &str) -> impl std::fmt::Display {
     let g = input.parse::<Grid<char>>().unwrap().map(|c| c == '#');
 
@@ -12,10 +14,7 @@ pub fn part_1(input: &str) -> impl std::fmt::Display {
                 .filter(|&n| {
                     [Direction8::Right, Direction8::DownRight, Direction8::Down]
                         .into_iter()
-                        .all(|dir| {
-                            p.move_off(dir.offset().times(n))
-                                .is_some_and(|p2| *p2.val())
-                        })
+                        .all(|dir| p.move_dirc(dir, n).is_some_and(|p2| *p2.val()))
                 })
                 .count()
         })
@@ -47,7 +46,7 @@ pub fn part_2(input: &str) -> impl std::fmt::Display {
                     dy: dy as isize,
                 })
                 .filter(|&o| {
-                    std::iter::successors(Some((p, o)), |&(p, o)| {
+                    successors(Some((p, o)), |&(p, o)| {
                         let p = p.move_off(o)?;
                         (*p.val()).then_some((p, o.rotate(Rotation4::Clockwise)))
                     })
