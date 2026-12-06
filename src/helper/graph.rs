@@ -10,6 +10,11 @@ use std::path::Path;
 pub trait DigraphView<V, E> {
     fn adj(&self, point: V) -> Option<impl Iterator<Item = (E, V)>>;
 
+    /// Get the out degree of a vertex.
+    fn deg(&self, point: V) -> usize {
+        self.adj(point).map_or(0, |i| i.count())
+    }
+
     /// Creates a new graph where trivial edges are collapsed (think o-o-o-o turning into o-o) and
     /// structure is encoded in a new edge type.
     fn collapse_with<E2, F1, F2>(&self, start: V, convert: F1, join: F2) -> EdgeMap<V, E2>
@@ -146,5 +151,37 @@ where
 {
     fn adj(&self, point: V) -> Option<impl Iterator<Item = (E, V)>> {
         self.map.get(&point).map(|v| v.iter().cloned())
+    }
+}
+
+impl<V, E> EdgeMap<V, E>
+where
+    V: Hash + Eq + Clone,
+    E: Clone,
+{
+    /// Lists all vertices in the graph.
+    pub fn verts(&self) -> impl Iterator<Item = &V> {
+        self.map.keys()
+    }
+}
+
+impl<V> EdgeMap<V, ()>
+where
+    V: Hash + Eq + Clone,
+{
+    /// Takes a map of undirected edges gives a graph
+    pub fn of_undirected(inp: HashMap<V, Vec<V>>) -> EdgeMap<V, ()> {
+        let mut map = HashMap::new();
+        for (v, v2s) in inp.iter() {
+            for v2 in v2s {
+                map.entry(v.clone())
+                    .or_insert(Vec::new())
+                    .push(((), v2.clone()));
+                map.entry(v2.clone())
+                    .or_insert(Vec::new())
+                    .push(((), v.clone()));
+            }
+        }
+        EdgeMap { map }
     }
 }
