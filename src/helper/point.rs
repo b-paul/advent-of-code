@@ -114,6 +114,16 @@ impl Point {
     pub fn dist(self, other: Point) -> usize {
         self.x.abs_diff(other.x) + self.y.abs_diff(other.y)
     }
+
+    /// Returns the exact midpoint of two points if it is an integer coordinate.
+    pub fn midpoint(self, other: Point) -> Option<Point> {
+        let xd = self.x.abs_diff(other.x);
+        let yd = self.y.abs_diff(other.y);
+        (xd.is_multiple_of(2) && yd.is_multiple_of(2)).then_some(Point {
+            x: self.x.min(other.x) + xd/2,
+            y: self.y.min(other.y) + yd/2,
+        })
+    }
 }
 
 impl Offset {
@@ -143,9 +153,18 @@ impl Offset {
     pub fn rotate(self, rot: Rotation4) -> Offset {
         match rot {
             Rotation4::None => self,
-            Rotation4::Clockwise => Offset { dx: -self.dy, dy: self.dx },
-            Rotation4::Double => Offset { dx: -self.dx, dy: -self.dy },
-            Rotation4::Anticlockwise => Offset { dx: self.dy, dy: -self.dx },
+            Rotation4::Clockwise => Offset {
+                dx: -self.dy,
+                dy: self.dx,
+            },
+            Rotation4::Double => Offset {
+                dx: -self.dx,
+                dy: -self.dy,
+            },
+            Rotation4::Anticlockwise => Offset {
+                dx: self.dy,
+                dy: -self.dx,
+            },
         }
     }
 }

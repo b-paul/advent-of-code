@@ -3,7 +3,10 @@
 use std::fmt::Debug;
 use std::str::FromStr;
 
-use crate::helper::{adjacency::Direction4, point::Point};
+use crate::helper::{
+    adjacency::Direction4,
+    point::{Offset, Point},
+};
 
 pub fn p<T>(x: &str) -> T
 where
@@ -29,5 +32,14 @@ pub fn read_point(s: &str) -> Point {
     Point {
         x: nums[0],
         y: nums[1],
+    }
+}
+
+/// Read an offset that looks something like "+10,-12"
+pub fn read_offset(s: &str) -> Offset {
+    let nums = s.split(',').map(p::<isize>).collect::<Vec<_>>();
+    Offset {
+        dx: nums[0],
+        dy: nums[1],
     }
 }
