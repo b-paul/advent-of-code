@@ -1,5 +1,6 @@
 use itertools::Itertools;
-use std::collections::{HashMap, HashSet};
+use std::cmp::Reverse;
+use std::collections::{BinaryHeap, HashMap, HashSet};
 use std::fs::File;
 use std::hash::Hash;
 use std::io::Write;
@@ -13,6 +14,54 @@ pub trait DigraphView<V, E> {
     /// Get the out degree of a vertex.
     fn deg(&self, point: V) -> usize {
         self.adj(point).map_or(0, |i| i.count())
+    }
+
+    /// Runs Dijkstra's algorithm on a set of source vertices, i.e. returns the shortest path from
+    /// each vertex to any point in the set of source vertices, given a weighting function. Returns
+    /// both a distance map and a back-edge map.
+    fn dijkstra_set<F>(&self, sources: &[V], weight: F) -> (HashMap<V, usize>, HashMap<V, (E, V)>)
+    where
+        V: Clone + Ord + Hash,
+        E: Clone,
+        F: Fn(E) -> usize,
+    {
+        let mut dists = HashMap::new();
+        let mut back_edges = HashMap::new();
+        let mut pq = BinaryHeap::new();
+        let mut visited = HashSet::new();
+
+        for source in sources {
+            dists.insert(source.clone(), 0);
+            pq.push((Reverse(0), source.clone()));
+        }
+
+        while let Some((Reverse(d), v)) = pq.pop() {
+            if visited.contains(&v) {
+                continue;
+            }
+            visited.insert(v.clone());
+            for (e, v2) in self.adj(v.clone()).into_iter().flatten() {
+                let d2 = d + weight(e.clone());
+                if dists.get(&v2).is_none_or(|&d3| d2 < d3) {
+                    pq.push((Reverse(d2), v2.clone()));
+                    dists.insert(v2.clone(), d2);
+                    back_edges.insert(v2, (e, v.clone()));
+                }
+            }
+        }
+
+        (dists, back_edges)
+    }
+
+    /// Runs Dijkstra's algorithm from a source vertex, given a weighting function. Returns both a
+    /// distance map and a back-edge map.
+    fn dijkstra<F>(&self, source: V, weight: F) -> (HashMap<V, usize>, HashMap<V, (E, V)>)
+    where
+        V: Clone + Ord + Hash,
+        E: Clone,
+        F: Fn(E) -> usize,
+    {
+        self.dijkstra_set(&[source], weight)
     }
 
     /// Creates a new graph where trivial edges are collapsed (think o-o-o-o turning into o-o) and
