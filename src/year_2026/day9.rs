@@ -124,47 +124,47 @@ pub fn part_2(input: &str) -> impl std::fmt::Display {
         }
     }
 
-    while {
-        let mut modified = false;
+    let mut q = g
+        .bounds()
+        .iter_points()
+        .filter(|&p| g[p].iter().contains(&Trit::U))
+        .collect::<VecDeque<_>>();
 
-        for p in g.bounds().iter_points() {
-            let t: [Trit; 4] = Direction4::dir_list()
-                .into_iter()
-                .map(|d| match g[p][d as usize] {
-                    Trit::U => p
-                        .move_dir(d)
-                        .and_then(|p2| {
-                            g.contains_point(p2)
-                                .then(|| match g[p2][d.opposite() as usize] {
-                                    Trit::U if un.len() > 1 && un.equiv(p, p2) => Trit::F,
-                                    o => o,
-                                })
-                        })
-                        .unwrap_or(Trit::F),
-                    o => o,
-                })
-                .collect_vec()
-                .try_into()
-                .unwrap();
+    while let Some(p) = q.pop_front() {
+        let t: [Trit; 4] = Direction4::dir_list()
+            .into_iter()
+            .map(|d| match g[p][d as usize] {
+                Trit::U => p
+                    .move_dir(d)
+                    .and_then(|p2| {
+                        g.contains_point(p2)
+                            .then(|| match g[p2][d.opposite() as usize] {
+                                Trit::U if un.len() > 1 && un.equiv(p, p2) => Trit::F,
+                                o => o,
+                            })
+                    })
+                    .unwrap_or(Trit::F),
+                o => o,
+            })
+            .collect_vec()
+            .try_into()
+            .unwrap();
 
-            let t = infer(t).unwrap_or(t);
-            if t != g[p] {
-                modified = true;
-                g[p] = t;
-            }
-
-            for d in Direction4::dir_list()
-                .into_iter()
-                .filter(|&d| g[p][d as usize] == Trit::T)
-            {
-                if let Some(p2) = p.move_dir(d).filter(|&p| g.contains_point(p)) {
-                    un.join(p, p2);
-                }
-            }
+        if let Some(t) = infer(t) {
+            g[p] = t;
+        } else {
+            g[p] = t;
+            q.push_back(p);
         }
 
-        modified
-    } {}
+        for p2 in Direction4::dir_list()
+            .into_iter()
+            .filter(|&d| g[p][d as usize] == Trit::T)
+            .filter_map(|d| p.move_dir(d).filter(|&p| g.contains_point(p)))
+        {
+            un.join(p, p2);
+        }
+    }
 
     calculate(g)
 }
