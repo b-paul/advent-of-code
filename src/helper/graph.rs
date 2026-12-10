@@ -16,6 +16,52 @@ pub trait DigraphView<V, E> {
         self.adj(point).map_or(0, |i| i.count())
     }
 
+    /// Get the distance between two vertices given a weighting on the edges using a*, with a
+    /// specified heuristic.
+    fn dist_astar<F, G>(&self, source: V, target: V, weight: F, heuristic: G) -> usize
+    where
+        V: Clone + Ord + Hash,
+        E: Clone,
+        F: Fn(E) -> usize,
+        G: Fn(V) -> usize,
+    {
+        let mut dists = HashMap::new();
+        let mut pq = BinaryHeap::new();
+        let mut visited = HashSet::new();
+
+        dists.insert(source.clone(), 0);
+        pq.push((Reverse(0), 0, source.clone()));
+
+        while let Some((_, d, v)) = pq.pop() {
+            if visited.contains(&v) {
+                continue;
+            }
+            if v == target {
+                break;
+            }
+            visited.insert(v.clone());
+            for (e, v2) in self.adj(v.clone()).into_iter().flatten() {
+                let d2 = d + weight(e.clone());
+                if dists.get(&v2).is_none_or(|&d3| d2 < d3) {
+                    pq.push((Reverse(d2 + heuristic(v2.clone())), d2, v2.clone()));
+                    dists.insert(v2.clone(), d2);
+                }
+            }
+        }
+
+        dists[&target]
+    }
+
+    /// Get the distance between two vertices given a weighting on the edges
+    fn dist<F>(&self, source: V, target: V, weight: F) -> usize
+    where
+        V: Clone + Ord + Hash,
+        E: Clone,
+        F: Fn(E) -> usize,
+    {
+        self.dist_astar(source, target, weight, |_| 0)
+    }
+
     /// Runs Dijkstra's algorithm on a set of source vertices, i.e. returns the shortest path from
     /// each vertex to any point in the set of source vertices, given a weighting function. Returns
     /// both a distance map and a back-edge map.
@@ -234,3 +280,29 @@ where
         EdgeMap { map }
     }
 }
+
+/*
+pub struct ProductDigraphView<G> {
+    graph: G,
+}
+
+impl<V, E, G: DigraphView<V, E>> DigraphView<Vec<V>, Vec<E>> for ProductDigraphView<G>
+where
+    V: Clone,
+    E: Clone,
+{
+    fn adj(&self, point: Vec<V>) -> Option<impl Iterator<Item = (Vec<E>, Vec<V>)>> {
+        let adjs = point.iter().map(|p| self.graph.adj(p.clone())).collect_vec();
+        Some(
+            adjs.into_iter()
+                .multi_cartesian_product()
+                .map(|v| {
+                    (
+                        v.clone().into_iter().map(|(e, _)| e).collect(),
+                        v.clone().into_iter().map(|(_, v)| v).collect(),
+                    )
+                }),
+        )
+    }
+}
+*/
