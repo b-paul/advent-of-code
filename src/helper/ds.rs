@@ -37,6 +37,11 @@ impl<T: Eq + Hash + Clone> UnionFind<T> {
         x2
     }
 
+    /// Determines whether two items are equivalent
+    pub fn equiv(&mut self, a: T, b: T) -> bool {
+        self.find(a) == self.find(b)
+    }
+
     /// Join two classes containing the given points
     pub fn join(&mut self, a: T, b: T) {
         let a2 = self.find(a);
