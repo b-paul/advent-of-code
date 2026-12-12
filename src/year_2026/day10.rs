@@ -90,12 +90,14 @@ pub fn part_2(input: &str) -> impl std::fmt::Display {
                 .filter(|&(_, &c)| c == 'S')
                 .map(|(p, _)| p)
                 .collect_vec();
-            graph.dist_astar(
-                robots,
-                sources,
-                |_| 1,
-                |vs| vs.into_iter().map(|r| base_dists[&r]).max().unwrap(),
-            )
+            graph
+                .dist_astar(
+                    robots,
+                    sources,
+                    |_| 1,
+                    |vs| vs.into_iter().map(|r| base_dists[&r]).max().unwrap(),
+                )
+                .unwrap()
         })
         .product::<usize>()
 }

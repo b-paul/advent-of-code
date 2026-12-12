@@ -18,7 +18,7 @@ pub trait DigraphView<V, E> {
 
     /// Get the distance between two vertices given a weighting on the edges using a*, with a
     /// specified heuristic.
-    fn dist_astar<F, G>(&self, source: V, target: V, weight: F, heuristic: G) -> usize
+    fn dist_astar<F, G>(&self, source: V, target: V, weight: F, heuristic: G) -> Option<usize>
     where
         V: Clone + Ord + Hash,
         E: Clone,
@@ -49,11 +49,11 @@ pub trait DigraphView<V, E> {
             }
         }
 
-        dists[&target]
+        dists.get(&target).copied()
     }
 
     /// Get the distance between two vertices given a weighting on the edges
-    fn dist<F>(&self, source: V, target: V, weight: F) -> usize
+    fn dist<F>(&self, source: V, target: V, weight: F) -> Option<usize>
     where
         V: Clone + Ord + Hash,
         E: Clone,
