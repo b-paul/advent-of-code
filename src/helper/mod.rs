@@ -7,6 +7,7 @@ pub mod adjacency;
 pub mod ds;
 pub mod graph;
 pub mod grid;
+pub mod interval;
 pub mod maths;
 pub mod point;
 pub mod shape;

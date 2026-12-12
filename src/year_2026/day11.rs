@@ -66,74 +66,6 @@ pub fn part_1(input: &str) -> impl std::fmt::Display {
         })
 }
 
-#[derive(Debug, Copy, Clone, PartialEq, Eq, PartialOrd, Ord)]
-enum Interval {
-    All,
-    To(i64),
-    From(i64),
-    Bound(i64, i64),
-}
-
-impl Interval {
-    fn meet(self, other: Self) -> Self {
-        match (self, other) {
-            (Interval::All, a) | (a, Interval::All) => a,
-            (Interval::To(a), Interval::To(b)) => Interval::To(a.min(b)),
-            (Interval::From(a), Interval::From(b)) => Interval::From(a.max(b)),
-            (Interval::To(a), Interval::From(b)) | (Interval::From(b), Interval::To(a)) => {
-                Interval::Bound(b, a)
-            }
-            (Interval::To(a), Interval::Bound(b, c)) | (Interval::Bound(b, c), Interval::To(a)) => {
-                Interval::Bound(b, a.min(c))
-            }
-            (Interval::From(a), Interval::Bound(b, c))
-            | (Interval::Bound(b, c), Interval::From(a)) => Interval::Bound(a.max(b), c),
-            (Interval::Bound(a, b), Interval::Bound(c, d)) => Interval::Bound(a.max(c), b.min(d)),
-        }
-    }
-
-    fn add(self, val: i64) -> Self {
-        match self {
-            Interval::All => Interval::All,
-            Interval::To(a) => Interval::To(a + val),
-            Interval::From(a) => Interval::From(a + val),
-            Interval::Bound(a, b) => Interval::Bound(a + val, b + val),
-        }
-    }
-
-    fn sub(self, val: i64) -> Self {
-        match self {
-            Interval::All => Interval::All,
-            Interval::To(a) => Interval::From(val - a),
-            Interval::From(a) => Interval::To(val - a),
-            Interval::Bound(a, b) => Interval::Bound(val - b, val - a),
-        }
-    }
-
-    fn exec(self, op: Op) -> Self {
-        match op {
-            Op::Add(a) => self.add(a),
-            Op::Sub(a) => self.sub(a),
-        }
-    }
-
-    fn contains(self, val: i64) -> bool {
-        match self {
-            Interval::All => true,
-            Interval::To(a) => val <= a,
-            Interval::From(a) => a <= val,
-            Interval::Bound(a, b) => a <= val && val <= b,
-        }
-    }
-
-    fn is_empty(self) -> bool {
-        match self {
-            Interval::Bound(a, b) => b < a,
-            _ => false,
-        }
-    }
-}
-
 impl Op {
     fn inv(self, num: i64) -> i64 {
         match self {
@@ -141,6 +73,13 @@ impl Op {
             Op::Add(a) => num - a,
             // y = a - x -> x = a - y
             Op::Sub(a) => a - num,
+        }
+    }
+
+    fn exec_i(self, interval: Interval<i64>) -> Interval<i64> {
+        match self {
+            Op::Add(a) => interval + Interval::singleton(a),
+            Op::Sub(a) => Interval::singleton(a) - interval,
         }
     }
 }
@@ -182,7 +121,13 @@ fn points(instrs: &[Instr], idx: usize) -> Vec<i64> {
     }
 }
 
-fn count(instrs: &[Instr], idx: usize, stop: usize, points: &[i64], interval: Interval) -> usize {
+fn count(
+    instrs: &[Instr],
+    idx: usize,
+    stop: usize,
+    points: &[i64],
+    interval: Interval<i64>,
+) -> usize {
     if interval.is_empty() {
         0
     } else if idx == stop {
@@ -197,14 +142,14 @@ fn count(instrs: &[Instr], idx: usize, stop: usize, points: &[i64], interval: In
     } else {
         let i = instrs[idx];
         match i.cond {
-            Cond::A => count(instrs, idx + 1, stop, points, interval.exec(i.op)),
+            Cond::A => count(instrs, idx + 1, stop, points, i.op.exec_i(interval)),
             Cond::Lt(b) => {
                 count(
                     instrs,
                     idx + 1,
                     stop,
                     points,
-                    interval.meet(Interval::To(b - 1)).exec(i.op),
+                    i.op.exec_i(interval.meet(Interval::To(b - 1))),
                 ) + count(
                     instrs,
                     idx + 1,
@@ -219,7 +164,7 @@ fn count(instrs: &[Instr], idx: usize, stop: usize, points: &[i64], interval: In
                     idx + 1,
                     stop,
                     points,
-                    interval.meet(Interval::From(b + 1)).exec(i.op),
+                    i.op.exec_i(interval.meet(Interval::From(b + 1))),
                 ) + count(
                     instrs,
                     idx + 1,
