@@ -84,6 +84,26 @@ impl Op {
     }
 }
 
+impl Cond {
+    /// Interval representing satisfaction of this condition
+    fn interval(self) -> Interval<i64> {
+        match self {
+            Cond::A => Interval::All,
+            Cond::Lt(a) => Interval::To(a - 1),
+            Cond::Gt(a) => Interval::From(a + 1),
+        }
+    }
+
+    /// Interval representing non-satisfaction of this condition
+    fn not_interval(self) -> Interval<i64> {
+        match self {
+            Cond::A => Interval::Bound(1, 0),
+            Cond::Lt(a) => Interval::From(a),
+            Cond::Gt(a) => Interval::To(a),
+        }
+    }
+}
+
 /// Get all points that evaluate to 2026 executing instructions `idx` onwards
 fn points(instrs: &[Instr], idx: usize) -> Vec<i64> {
     if idx == instrs.len() {
@@ -92,33 +112,18 @@ fn points(instrs: &[Instr], idx: usize) -> Vec<i64> {
     let i = instrs[idx];
     let points = points(instrs, idx + 1);
 
-    match i.cond {
-        Cond::A => points.into_iter().map(|n| i.op.inv(n)).collect(),
-        Cond::Lt(b) => points
-            .iter()
-            .copied()
-            .filter(|&n| n >= b)
-            .chain(
-                points
-                    .iter()
-                    .copied()
-                    .map(|n| i.op.inv(n))
-                    .filter(|&n| n < b),
-            )
-            .collect(),
-        Cond::Gt(b) => points
-            .iter()
-            .copied()
-            .filter(|&n| n <= b)
-            .chain(
-                points
-                    .iter()
-                    .copied()
-                    .map(|n| i.op.inv(n))
-                    .filter(|&n| n > b),
-            )
-            .collect(),
-    }
+    points
+        .iter()
+        .copied()
+        .filter(|n| !i.cond.interval().contains(n))
+        .chain(
+            points
+                .iter()
+                .copied()
+                .map(|n| i.op.inv(n))
+                .filter(|n| i.cond.interval().contains(n)),
+        )
+        .collect()
 }
 
 fn count(
@@ -141,39 +146,13 @@ fn count(
         }
     } else {
         let i = instrs[idx];
-        match i.cond {
-            Cond::A => count(instrs, idx + 1, stop, points, i.op.exec_i(interval)),
-            Cond::Lt(b) => {
-                count(
-                    instrs,
-                    idx + 1,
-                    stop,
-                    points,
-                    i.op.exec_i(interval.meet(Interval::To(b - 1))),
-                ) + count(
-                    instrs,
-                    idx + 1,
-                    stop,
-                    points,
-                    interval.meet(Interval::From(b)),
-                )
-            }
-            Cond::Gt(b) => {
-                count(
-                    instrs,
-                    idx + 1,
-                    stop,
-                    points,
-                    i.op.exec_i(interval.meet(Interval::From(b + 1))),
-                ) + count(
-                    instrs,
-                    idx + 1,
-                    stop,
-                    points,
-                    interval.meet(Interval::To(b)),
-                )
-            }
-        }
+        [
+            i.op.exec_i(interval.meet(i.cond.interval())),
+            interval.meet(i.cond.not_interval()),
+        ]
+        .into_iter()
+        .map(|i| count(instrs, idx + 1, stop, points, i))
+        .sum()
     }
 }
 
